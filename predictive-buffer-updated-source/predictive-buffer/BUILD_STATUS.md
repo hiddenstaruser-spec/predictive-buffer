@@ -1,7 +1,8 @@
 # Build status
 
-The source and Geode metadata have been updated to v1.2.0 for Geometry Dash 2.2091 / Geode 6.0.0.
+Source version: **v1.2.1**  
+Target: **Geometry Dash 2.2091 / Geode 6.0.0 / Windows x64**
 
-This archive is source-only. A newly compiled `.geode` was not generated in the current environment because the Windows Geode SDK and Windows C++ toolchain are not installed here. The previous `dist/ai.predictivebuffer.geode` was deliberately removed from this update so it cannot be mistaken for the new build.
+The Created tab/editor playtest context is excluded from input buffering. A GitHub Actions workflow in `.github/workflows/build.yml` builds and uploads the compiled `.geode` package as the `predictive-buffer-win64` artifact.
 
-On a Windows development setup with the matching Geode SDK/CLI and C++ toolchain, run `geode build` from this folder.
+Check the repository's Actions tab for the latest build status and artifact.
