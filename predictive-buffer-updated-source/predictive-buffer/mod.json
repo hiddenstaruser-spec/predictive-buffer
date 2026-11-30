@@ -1,0 +1,64 @@
+{
+  "geode": "6.0.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "version": "v1.2.0",
+  "id": "ai.predictivebuffer",
+  "name": "Predictive Input Buffer",
+  "developer": "lilWC",
+  "description": "Predictive input buffering for Geometry Dash 2.2091, including cube presses, with configurable 0-240 tick limits.",
+  "settings": {
+    "buffer-main-title": {
+      "type": "title",
+      "name": "Input Buffer"
+    },
+    "buffer-enabled": {
+      "type": "bool",
+      "name": "Enable Input Buffer",
+      "description": "Master switch for predictive input buffering.",
+      "default": true
+    },
+    "buffer-cube-inputs": {
+      "type": "bool",
+      "name": "Buffer Cube Inputs",
+      "description": "Predictively buffer cube jump presses. Cube buffering is enabled by default.",
+      "default": true
+    },
+    "buffer-ticks-title": {
+      "type": "title",
+      "name": "Custom Stage Tick Limits",
+      "description": "F6 Stage 8 uses these sliders. Each slider ranges from 0 to 240 game ticks."
+    },
+    "cube-buffer-ticks": {
+      "type": "int",
+      "name": "Cube / Ground Buffer Ticks",
+      "description": "Maximum delay used by the CUSTOM F6 stage for cube and other non-wave inputs. Range: 0\u2013240 ticks.",
+      "default": 2,
+      "min": 0,
+      "max": 240,
+      "control": {
+        "slider": true,
+        "slider-step": 1,
+        "arrows": true,
+        "arrow-step": 1,
+        "input": true
+      }
+    },
+    "wave-buffer-ticks": {
+      "type": "int",
+      "name": "Wave Buffer Ticks",
+      "description": "Maximum delay used by the CUSTOM F6 stage for wave inputs. Range: 0\u2013240 ticks.",
+      "default": 2,
+      "min": 0,
+      "max": 240,
+      "control": {
+        "slider": true,
+        "slider-step": 1,
+        "arrows": true,
+        "arrow-step": 1,
+        "input": true
+      }
+    }
+  }
+}
