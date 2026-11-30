@@ -634,7 +634,7 @@ $on_mod(Loaded) {
     SetConsoleCtrlHandler(nullptr, TRUE);
     printf("============================================================\n");
     printf(" [InputBuffer] v1.2.1 LOADED (GD 2.2091 / Geode 6.0.0)\n");
-    printf(" [InputBuffer] Active in playable non-editor levels; Created tab is excluded\\n");
+    printf(" [InputBuffer] Active in playable non-editor levels; Created tab is excluded\n");
     printf(" [InputBuffer] Cube press buffering: %s\n", s_sim.isCubeBufferEnabled() ? "ENABLED" : "DISABLED");
     printf(" [InputBuffer] F6 stages: 2/2 -> 4/4 -> 8/8 -> 16/8 -> 32/16 -> 64/32 -> 120/60 -> CUSTOM -> OFF\n");
     printf(" [InputBuffer] Custom tick sliders: Cube/Ground 0-240 | Wave 0-240\n");
@@ -658,7 +658,7 @@ class $modify(BufPlayLayer, PlayLayer) {
             s_sim.logLevelChanged(level);
         } else {
             s_sim.quit();
-            printf("[InputBuffer] Created/editor level detected; buffering DISABLED for this level\\n");
+            printf("[InputBuffer] Created/editor level detected; buffering DISABLED for this level\n");
             fflush(stdout);
         }
         return true;
