@@ -1,10 +1,10 @@
 // Predictive Input Buffer - GD 2.2091 / Geode 6.0.0.
-// Updated with configurable cube buffering, custom tick sliders, and all-level support.
+// Updated with configurable cube buffering, custom tick sliders, and F6 stage logging.
 //
 // Port notes:
 //  - PlayLayer::init uses the 2.2091 signature.
 //  - flipGravity is hooked on GJBaseGameLayer in 2.2091.
-//  - Buffering is active in online and local PlayLayer levels.
+//  - Buffering is disabled in the Created tab (GJLevelType::Editor).
 //  - Stage and level changes are written to the Windows console.
 
 #include <Geode/Geode.hpp>
@@ -34,7 +34,7 @@ constexpr int SPAM_STREAK_REQUIRED = 3;
 
 // ============================================================================
 
-// True while a PlayLayer is active. The buffer is not restricted to Created/local levels.
+// True only while a non-editor PlayLayer is active. Created-tab playtests are excluded.
 static bool s_active = false;
 
 class TrajectoryBufferSim {
@@ -633,8 +633,8 @@ $on_mod(Loaded) {
     }
     SetConsoleCtrlHandler(nullptr, TRUE);
     printf("============================================================\n");
-    printf(" [InputBuffer] v1.2.0 LOADED (GD 2.2091 / Geode 6.0.0)\n");
-    printf(" [InputBuffer] Active in online and local PlayLayer levels\n");
+    printf(" [InputBuffer] v1.2.1 LOADED (GD 2.2091 / Geode 6.0.0)\n");
+    printf(" [InputBuffer] Active in playable non-editor levels; Created tab is excluded\\n");
     printf(" [InputBuffer] Cube press buffering: %s\n", s_sim.isCubeBufferEnabled() ? "ENABLED" : "DISABLED");
     printf(" [InputBuffer] F6 stages: 2/2 -> 4/4 -> 8/8 -> 16/8 -> 32/16 -> 64/32 -> 120/60 -> CUSTOM -> OFF\n");
     printf(" [InputBuffer] Custom tick sliders: Cube/Ground 0-240 | Wave 0-240\n");
@@ -650,13 +650,15 @@ class $modify(BufPlayLayer, PlayLayer) {
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
-        s_active = level != nullptr;
+        // The Created tab launches editor playtests. Do not buffer in Editor levels.
+        // Normal playable levels (online and downloaded) remain supported.
+        s_active = level && level->m_levelType != GJLevelType::Editor;
         if (s_active) {
             s_sim.init();
             s_sim.logLevelChanged(level);
         } else {
             s_sim.quit();
-            printf("[InputBuffer] PlayLayer initialized without a level; buffer inactive\n");
+            printf("[InputBuffer] Created/editor level detected; buffering DISABLED for this level\\n");
             fflush(stdout);
         }
         return true;
