@@ -609,16 +609,16 @@ static TrajectoryBufferSim s_sim;
 $on_mod(Loaded) {
     s_sim.configureSettings();
 
-    listenForSettingChanges("buffer-enabled", [](bool value) {
+    listenForSettingChanges<bool>("buffer-enabled", [](bool value) {
         s_sim.setBufferEnabled(value);
     });
-    listenForSettingChanges("buffer-cube-inputs", [](bool value) {
+    listenForSettingChanges<bool>("buffer-cube-inputs", [](bool value) {
         s_sim.setCubeBufferEnabled(value);
     });
-    listenForSettingChanges("cube-buffer-ticks", [](int64_t value) {
+    listenForSettingChanges<int64_t>("cube-buffer-ticks", [](int64_t value) {
         s_sim.setCustomCubeTicks(value);
     });
-    listenForSettingChanges("wave-buffer-ticks", [](int64_t value) {
+    listenForSettingChanges<int64_t>("wave-buffer-ticks", [](int64_t value) {
         s_sim.setCustomWaveTicks(value);
     });
 
