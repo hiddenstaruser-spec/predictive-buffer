@@ -18,7 +18,7 @@ The mod simulates a short section of the player's trajectory before allowing an 
   9. Off
 - **Geode settings** includes a master enable switch, a cube-input toggle, and custom cube/ground and wave tick sliders.
 
-The Windows console logs each level change, every F6 stage change, settings changes, and inputs that were successfully delayed. Buffering is active in both online and local PlayLayer levels; it is no longer restricted to the Created tab.
+The Windows console logs each level change, every F6 stage change, settings changes, and inputs that were successfully delayed. Buffering is active in playable online/downloaded levels. The Created tab and editor playtests are excluded.
 
 ## Build
 
