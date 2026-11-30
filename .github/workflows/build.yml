@@ -1,0 +1,37 @@
+name: Build Predictive Input Buffer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "predictive-buffer-updated-source/predictive-buffer/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-win64:
+    name: Build Windows Geode mod
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build with Geode SDK
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: given
+          target: Win64
+          path: predictive-buffer-updated-source/predictive-buffer
+
+      - name: Upload compiled Geode package
+        uses: actions/upload-artifact@v4
+        with:
+          name: predictive-buffer-win64
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
+          retention-days: 14
