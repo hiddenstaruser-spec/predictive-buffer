@@ -1,6 +1,6 @@
-# Predictive Input Buffer — GD 2.2091 / Geode 6.0.0
+# Predictive Input Buffer — GD 2.2091 / Geode 6.2.1
 
-This project targets **Geometry Dash 2.2091** and **Geode 6.0.0**.
+This project targets **Geometry Dash 2.2091** and **Geode 6.2.1**.
 
 ## Features
 
