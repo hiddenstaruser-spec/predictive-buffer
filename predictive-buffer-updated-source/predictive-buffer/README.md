@@ -10,7 +10,7 @@ This project targets **Geometry Dash 2.2091** and **Geode 6.2.1**.
 - Geode settings for master enable, cube buffering, and custom tick limits.
 - Two tick sliders (cube/ground and wave), each ranging from 0 to 240. They are used by F6 Stage 8 (CUSTOM).
 - Nine F6 stages, ending with CUSTOM and OFF.
-- Windows console logging for level changes, F6 stage changes, setting changes, and inputs that were successfully delayed.
+- No console window, standard-output redirection, or terminal logging.
 
 ## Build
 
