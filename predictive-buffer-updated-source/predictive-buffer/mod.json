@@ -1,13 +1,13 @@
 {
-  "geode": "6.0.0",
+  "geode": "6.2.1",
   "gd": {
     "win": "2.2091"
   },
-  "version": "v1.2.1",
+  "version": "v1.2.2",
   "id": "ai.predictivebuffer",
   "name": "Predictive Input Buffer",
   "developer": "lilWC",
-  "description": "Predictive input buffering for Geometry Dash 2.2091, including cube presses, with configurable 0-240 tick limits.",
+  "description": "Predictive input buffering for Geometry Dash 2.2091 with Geode 6.2.1 compatibility fixes.",
   "settings": {
     "buffer-main-title": {
       "type": "title",
@@ -33,7 +33,7 @@
     "cube-buffer-ticks": {
       "type": "int",
       "name": "Cube / Ground Buffer Ticks",
-      "description": "Maximum delay used by the CUSTOM F6 stage for cube and other non-wave inputs. Range: 0\u2013240 ticks.",
+      "description": "Maximum delay used by the CUSTOM F6 stage for cube and other non-wave inputs. Range: 0–240 ticks.",
       "default": 2,
       "min": 0,
       "max": 240,
@@ -48,7 +48,7 @@
     "wave-buffer-ticks": {
       "type": "int",
       "name": "Wave Buffer Ticks",
-      "description": "Maximum delay used by the CUSTOM F6 stage for wave inputs. Range: 0\u2013240 ticks.",
+      "description": "Maximum delay used by the CUSTOM F6 stage for wave inputs. Range: 0–240 ticks.",
       "default": 2,
       "min": 0,
       "max": 240,
