@@ -1,8 +1,10 @@
 # Predictive Input Buffer
 
-Predictive input buffering for **Geometry Dash 2.2091 / Geode 6.0.0**.
+Predictive input buffering for **Geometry Dash 2.2091 / Geode 6.2.1**.
 
 The mod simulates a short section of the player's trajectory before allowing an input through. When a delayed press or release is predicted to survive longer, it queues that input for the safer tick. Cube jump presses are explicitly supported. Ship mode is left untouched.
+
+The 2.2091 compatibility update also tracks the active PlayLayer through its hook lifecycle instead of reading the mis-mapped `GameManager::m_playLayer` binding.
 
 ## Controls
 
