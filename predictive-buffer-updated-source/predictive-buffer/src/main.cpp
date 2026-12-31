@@ -1,11 +1,10 @@
-// Predictive Input Buffer - GD 2.2091 / Geode 6.0.0.
-// Updated with configurable cube buffering, custom tick sliders, and F6 stage logging.
+// Predictive Input Buffer - GD 2.2091 / Geode 6.2.1.
+// Build with no terminal window or standard-output logging.
 //
 // Port notes:
 //  - PlayLayer::init uses the 2.2091 signature.
 //  - flipGravity is hooked on GJBaseGameLayer in 2.2091.
 //  - Buffering is disabled in the Created tab (GJLevelType::Editor).
-//  - Stage and level changes are written to the Windows console.
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -16,7 +15,6 @@
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/HardStreak.hpp>
 #include <Windows.h>
-#include <cstdio>
 #include <algorithm>
 #include <vector>
 
@@ -36,7 +34,7 @@ constexpr int SPAM_STREAK_REQUIRED = 3;
 
 // True only while a non-editor PlayLayer is active. Created-tab playtests are excluded.
 static bool s_active = false;
-// Track the active layer directly; s_playLayer reads a mis-mapped field in GD 2.2091 bindings.
+// Track the active layer directly; GameManager::m_playLayer is mis-mapped in GD 2.2091 bindings.
 static PlayLayer* s_playLayer = nullptr;
 
 class TrajectoryBufferSim {
@@ -163,8 +161,6 @@ public:
             m_waitTicks = -1;
             m_queuedOpposite = false;
         }
-        printf("[InputBuffer] Setting: Input Buffer %s\n", value ? "ENABLED" : "DISABLED");
-        fflush(stdout);
     }
 
     void setCubeBufferEnabled(bool value) {
@@ -173,48 +169,16 @@ public:
             m_waitTicks = -1;
             m_queuedOpposite = false;
         }
-        printf("[InputBuffer] Setting: Cube input buffering %s\n", value ? "ENABLED" : "DISABLED");
-        fflush(stdout);
     }
 
     void setCustomCubeTicks(int64_t value) {
         m_customCubeTicks = static_cast<int>(std::clamp<int64_t>(value, 0, 240));
         if (m_presetIndex == 7) m_maxTicksNormal = m_customCubeTicks;
-        printf("[InputBuffer] Setting: Custom cube/ground buffer = %d / 240 ticks\n", m_customCubeTicks);
-        if (m_presetIndex == 7) printStage("ACTIVE STAGE UPDATE ->");
-        fflush(stdout);
     }
 
     void setCustomWaveTicks(int64_t value) {
         m_customWaveTicks = static_cast<int>(std::clamp<int64_t>(value, 0, 240));
         if (m_presetIndex == 7) m_maxTicksWave = m_customWaveTicks;
-        printf("[InputBuffer] Setting: Custom wave buffer = %d / 240 ticks\n", m_customWaveTicks);
-        if (m_presetIndex == 7) printStage("ACTIVE STAGE UPDATE ->");
-        fflush(stdout);
-    }
-
-    int getActiveCubeTicks() const {
-        return std::clamp(m_maxTicksNormal, 0, 240);
-    }
-
-    int getActiveWaveTicks() const {
-        return std::clamp(m_maxTicksWave, 0, 240);
-    }
-
-    void printStage(const char* prefix) const {
-        if (m_presetIndex == 7) {
-            printf("[InputBuffer] %s STAGE 8/9: CUSTOM | Cube/Ground: %d / 240 ticks | Wave: %d / 240 ticks%s\n",
-                prefix, m_customCubeTicks, m_customWaveTicks,
-                m_bufferEnabled ? "" : " | MASTER DISABLED");
-        } else if (m_presetIndex == 8 || !m_enabled) {
-            printf("[InputBuffer] %s STAGE 9/9: OFF | 0 ticks | Raw input%s\n",
-                prefix, m_bufferEnabled ? "" : " | MASTER DISABLED");
-        } else {
-            printf("[InputBuffer] %s STAGE %d/9 | Cube/Ground: %d ticks | Wave: %d ticks%s\n",
-                prefix, m_presetIndex + 1, getActiveCubeTicks(), getActiveWaveTicks(),
-                m_bufferEnabled ? "" : " | MASTER DISABLED");
-        }
-        fflush(stdout);
     }
 
     // Stage 8 is user-configurable through the Geode settings sliders (0-240 ticks).
@@ -243,18 +207,10 @@ public:
                 break;
         }
 
-        printStage("F6 STAGE CHANGE ->");
-    }
-
-    void logLevelChanged(GJGameLevel* level) const {
-        const char* levelName = level ? level->m_levelName.c_str() : "(unknown level)";
-        printf("\n[InputBuffer] LEVEL CHANGE: %s\n", levelName);
-        printStage("CURRENT");
     }
 
     bool isSimulating() const { return m_simulating; }
     bool isFiringBuffered() const { return m_firingBuffered; }
-    bool isCubeBufferEnabled() const { return m_bufferCubeInputs; }
 
     bool checkSimulationDeath(PlayerObject* player) {
         if (m_simulating && (player == m_simPlayer1 || player == m_simPlayer2)) {
@@ -474,8 +430,6 @@ public:
         }
 
         m_queuedOpposite = false;
-        const char* act = push ? "PRESS" : "RELEASE";
-
         // Full Show-Trajectory lookahead for Wave (65 ticks / 50 ticks Mini Wave)
         // so it sees spikes and sawblades 1-3 blocks ahead along the diagonal path!
         int targetHorizon = isMiniWave ? 50 : (isWave ? 65 : 160);
@@ -526,10 +480,6 @@ public:
         }
 
         if (bestDelay > 0) {
-            const char* modeName = isWave ? "WAVE" : (isCube ? "CUBE" : "GROUND/OTHER");
-            printf("[InputBuffer] *** %s SAVED +%d TICKS (%.2f frames @ 60fps) %s! (Frame0: %d -> Delayed: %d) [Limit: %d/240] ***\n",
-                modeName, bestDelay, bestDelay / 4.0f, act, ticksFrame0, bestTicks, maxDelayFrames);
-            fflush(stdout);
             m_bufferedPush = push;
             m_waitTicks = bestDelay;
             return false;
@@ -624,24 +574,6 @@ $on_mod(Loaded) {
         s_sim.setCustomWaveTicks(value);
     });
 
-    // Reuse an already-open console (e.g. another mod's) instead of failing to open a second one.
-    if (!GetConsoleWindow()) AllocConsole();
-    FILE* f;
-    freopen_s(&f, "CONOUT$", "w", stdout);
-    SetConsoleTitleA("Geode Predictive Input Buffer - Live Console");
-    // Closing a console window closes the game that owns it, and Ctrl+C would too.
-    if (HWND window = GetConsoleWindow()) {
-        if (HMENU menu = GetSystemMenu(window, FALSE)) DeleteMenu(menu, SC_CLOSE, MF_BYCOMMAND);
-    }
-    SetConsoleCtrlHandler(nullptr, TRUE);
-    printf("============================================================\n");
-    printf(" [InputBuffer] v1.2.1 LOADED (GD 2.2091 / Geode 6.0.0)\n");
-    printf(" [InputBuffer] Active in playable non-editor levels; Created tab is excluded\n");
-    printf(" [InputBuffer] Cube press buffering: %s\n", s_sim.isCubeBufferEnabled() ? "ENABLED" : "DISABLED");
-    printf(" [InputBuffer] F6 stages: 2/2 -> 4/4 -> 8/8 -> 16/8 -> 32/16 -> 64/32 -> 120/60 -> CUSTOM -> OFF\n");
-    printf(" [InputBuffer] Custom tick sliders: Cube/Ground 0-240 | Wave 0-240\n");
-    printf("============================================================\n");
-    s_sim.printStage("STARTING");
 }
 
 class $modify(BufPlayLayer, PlayLayer) {
@@ -658,11 +590,8 @@ class $modify(BufPlayLayer, PlayLayer) {
         s_playLayer = s_active ? this : nullptr;
         if (s_active) {
             s_sim.init();
-            s_sim.logLevelChanged(level);
         } else {
             s_sim.quit();
-            printf("[InputBuffer] Created/editor level detected; buffering DISABLED for this level\n");
-            fflush(stdout);
         }
         return true;
     }
