@@ -36,6 +36,8 @@ constexpr int SPAM_STREAK_REQUIRED = 3;
 
 // True only while a non-editor PlayLayer is active. Created-tab playtests are excluded.
 static bool s_active = false;
+// Track the active layer directly; s_playLayer reads a mis-mapped field in GD 2.2091 bindings.
+static PlayLayer* s_playLayer = nullptr;
 
 class TrajectoryBufferSim {
 private:
@@ -72,7 +74,7 @@ private:
     int  m_rapidInputStreak = 0;
 
     PlayerObject* createTrajectoryPlayer() {
-        PlayLayer* pl = PlayLayer::get();
+        PlayLayer* pl = s_playLayer;
         if (!pl) return nullptr;
 
         PlayerObject* player = PlayerObject::create(1, 1, pl, pl, true);
@@ -114,7 +116,7 @@ private:
 
 public:
     void init() {
-        PlayLayer* pl = PlayLayer::get();
+        PlayLayer* pl = s_playLayer;
         if (!pl) return;
 
         m_simPlayer1 = createTrajectoryPlayer();
@@ -268,7 +270,7 @@ public:
     }
 
     void setFrameDelta(float dt) {
-        PlayLayer* pl = PlayLayer::get();
+        PlayLayer* pl = s_playLayer;
         if (pl && pl->m_gameState.m_timeWarp > 0.f) {
             m_frameDt = dt / pl->m_gameState.m_timeWarp;
         } else {
@@ -373,7 +375,7 @@ public:
     }
 
     bool interceptInput(GJBaseGameLayer* layer, bool push, bool isPlayer1) {
-        PlayLayer* pl = PlayLayer::get();
+        PlayLayer* pl = s_playLayer;
         if (!pl) return true;
 
         bool isDual = pl->m_gameState.m_isDualMode && pl->m_player2 != nullptr;
@@ -538,7 +540,7 @@ public:
     }
 
     void onPlayerUpdate(PlayerObject* player) {
-        PlayLayer* pl = PlayLayer::get();
+        PlayLayer* pl = s_playLayer;
         if (!pl || player != pl->m_player1) return;
 
         // Check F6 before m_enabled check so you can always cycle back ON when it is OFF!
@@ -653,6 +655,7 @@ class $modify(BufPlayLayer, PlayLayer) {
         // The Created tab launches editor playtests. Do not buffer in Editor levels.
         // Normal playable levels (online and downloaded) remain supported.
         s_active = level && level->m_levelType != GJLevelType::Editor;
+        s_playLayer = s_active ? this : nullptr;
         if (s_active) {
             s_sim.init();
             s_sim.logLevelChanged(level);
@@ -678,6 +681,7 @@ class $modify(BufPlayLayer, PlayLayer) {
         PlayLayer::onQuit();
         s_sim.quit();
         s_active = false;
+        s_playLayer = nullptr;
     }
 };
 
@@ -736,7 +740,7 @@ class $modify(BufPlayerObject, PlayerObject) {
             s_sim.onPlayerUpdate(this);
         }
         PlayerObject::update(dt);
-        if (s_active && PlayLayer::get() && !s_sim.isSimulating()) {
+        if (s_active && s_playLayer && !s_sim.isSimulating()) {
             s_sim.setFrameDelta(dt);
         }
     }
@@ -762,7 +766,7 @@ class $modify(BufBaseGameLayer, GJBaseGameLayer) {
     }
 
     void handleButton(bool down, int button, bool isPlayer1) {
-        if (s_active && !s_sim.isSimulating() && !s_sim.isFiringBuffered() && button == 1 && PlayLayer::get()) {
+        if (s_active && !s_sim.isSimulating() && !s_sim.isFiringBuffered() && button == 1 && s_playLayer && this == static_cast<GJBaseGameLayer*>(s_playLayer)) {
             if (!s_sim.interceptInput(this, down, isPlayer1)) {
                 return;
             }
