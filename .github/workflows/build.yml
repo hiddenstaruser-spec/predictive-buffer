@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 'update/**'
     paths:
       - "predictive-buffer-updated-source/predictive-buffer/**"
       - ".github/workflows/build.yml"
