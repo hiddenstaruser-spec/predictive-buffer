@@ -20,7 +20,7 @@ The 2.2091 compatibility update also tracks the active PlayLayer through its hoo
   9. Off
 - **Geode settings** includes a master enable switch, a cube-input toggle, and custom cube/ground and wave tick sliders.
 
-The Windows console logs each level change, every F6 stage change, settings changes, and inputs that were successfully delayed. Buffering is active in playable online/downloaded levels. The Created tab and editor playtests are excluded.
+This build does not allocate or open a console window and produces no terminal logging. Buffering is active in playable online/downloaded levels. The Created tab and editor playtests are excluded.
 
 ## Build
 
