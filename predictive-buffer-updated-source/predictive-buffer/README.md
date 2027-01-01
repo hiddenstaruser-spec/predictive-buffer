@@ -4,8 +4,7 @@ This project targets **Geometry Dash 2.2091** and **Geode 6.2.1**.
 
 ## Features
 
-- Predictive input buffering in playable online/downloaded levels.
-- The Created tab / editor playtest context is excluded.
+- Predictive input buffering in playable online, downloaded, and locally created/copy levels, including levels launched from the Created tab.
 - Explicit cube jump buffering, with an in-game toggle.
 - Geode settings for master enable, cube buffering, and custom tick limits.
 - Two tick sliders (cube/ground and wave), each ranging from 0 to 240. They are used by F6 Stage 8 (CUSTOM).
