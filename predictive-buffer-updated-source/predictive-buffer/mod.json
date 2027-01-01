@@ -3,11 +3,11 @@
   "gd": {
     "win": "2.2091"
   },
-  "version": "v1.2.3",
+  "version": "v1.2.4",
   "id": "ai.predictivebuffer",
   "name": "Predictive Input Buffer",
   "developer": "lilWC",
-  "description": "Predictive input buffering for Geometry Dash 2.2091 with Geode 6.2.1 compatibility; no console window or terminal output.",
+  "description": "Predictive input buffering for Geometry Dash 2.2091 with Geode 6.2.1 compatibility; supports online, downloaded, and locally created/copy levels; no console window or terminal output.",
   "settings": {
     "buffer-main-title": {
       "type": "title",
