@@ -4,7 +4,7 @@
 // Port notes:
 //  - PlayLayer::init uses the 2.2091 signature.
 //  - flipGravity is hooked on GJBaseGameLayer in 2.2091.
-//  - Buffering is disabled in the Created tab (GJLevelType::Editor).
+//  - Buffering supports normal online, downloaded, and locally created/copy levels.
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -32,7 +32,7 @@ constexpr int SPAM_STREAK_REQUIRED = 3;
 
 // ============================================================================
 
-// True only while a non-editor PlayLayer is active. Created-tab playtests are excluded.
+// True while a playable PlayLayer is active, including local Created-tab levels.
 static bool s_active = false;
 // Track the active layer directly; GameManager::m_playLayer is mis-mapped in GD 2.2091 bindings.
 static PlayLayer* s_playLayer = nullptr;
@@ -584,9 +584,8 @@ class $modify(BufPlayLayer, PlayLayer) {
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
-        // The Created tab launches editor playtests. Do not buffer in Editor levels.
-        // Normal playable levels (online and downloaded) remain supported.
-        s_active = level && level->m_levelType != GJLevelType::Editor;
+        // Enable buffering for every playable level, including copied/local Created levels.
+        s_active = level != nullptr;
         s_playLayer = s_active ? this : nullptr;
         if (s_active) {
             s_sim.init();
